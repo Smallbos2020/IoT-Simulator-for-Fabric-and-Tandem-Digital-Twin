@@ -1,0 +1,78 @@
+import requests
+import random
+import time
+from datetime import datetime
+# --- Tandem Generic Webhook Configuration ---
+WEBHOOK_URL = 'https://tandem.autodesk.com/api/v1/timeseries/models/{Facility URN}/webhooks/generic?idpath=streamId'
+
+WEBHOOK_TOKEN = '{Webhook Token}'
+# --- Common HTTP headers ---
+headers = {
+    'Authorization': WEBHOOK_TOKEN,
+    'Content-Type': 'application/json'
+}
+# --- Stream IDs within your facility/model ---
+STREAM_IDS = [
+    
+   
+    "AQAAAKiROTVsnUFHtWRvCwoogXQAAAAA",
+    "AQAAABup3Ex9OELrg_x9Uw3WeGkAAAAA",
+    "AQAAACkyZXH1qUPDtxOPVnuEiJ4AAAAA",
+    "AQAAAKiROTVsnUFHtWRvCwoogXQAAAAA",
+    "AQAAABup3Ex9OELrg_x9Uw3WeGkAAAAA",
+    "AQAAACkyZXH1qUPDtxOPVnuEiJ4AAAAA",
+    "AQAAANZT7m9hKU9lnH9zjvOnWM0AAAAA",
+    "AQAAANPNfkAhfE5rhUk-JN3kPDYAAAAA",
+    "AQAAAEywWgGn0ktHldH5XDCMO_EAAAAA",
+    "AQAAAOYH61ghAUkVm79Ie1CrLD8AAAAA",
+    "AQAAAJUyeLDoUU1Wt-FAEtutmagAAAAA",
+    "AQAAAMKGm9E6Xkb2tYf4jD34h8EAAAAA",
+    "AQAAAIQrQ4byHEA6nI7-jTx0md4AAAAA",
+    "AQAAAJQCyN6HYEWnks3PDcdbuyMAAAAA",
+    "AQAAAPvmpCgb8Ui8qqj4IDwCyf8AAAAA",
+    "AQAAAHvsqGOXU0TAry7SSPeuhQsAAAAA",
+    "AQAAACtRemv5JkUImnXZC5jAtogAAAAA",
+    "AQAAACMZnTdG8EWqiS01Go_HbDkAAAAA",
+    "AQAAANkKGwhaQUElt5TCdG1pP1MAAAAA",
+    "AQAAAJZukGJZ-kzRk1yOHIeOIv4AAAAA",
+    "AQAAAF16Rov0WENal-vA1hFquY4AAAAA",
+    "AQAAAFOUX7XcXkftpx6Dlz7h7w8AAAAA",
+    "AQAAANp9dAr9V0hGmaUkJoEBzvwAAAAA"
+
+
+
+]
+def generate_stream_value(stream_id):
+    """Generate simulated sensor readings for a given stream."""
+    return {
+        "streamId": stream_id,
+        "values": {
+            "Supply_Temperature_F": round(random.uniform(60.0, 65.0), 2),
+            "Return_Temperature_F": round(random.uniform(50.0, 55.0), 2),
+            "timestamp": datetime.utcnow().isoformat() + "Z"
+        }
+    }
+def create_payload():
+    """Create payload with multiple stream readings."""
+    return [generate_stream_value(stream_id) for stream_id in STREAM_IDS]
+
+def send_to_tandem(payload):
+    """Post the payload to the Tandem generic webhook."""
+    try:
+        response = requests.post(WEBHOOK_URL, headers=headers, json=payload, timeout=10)
+        if response.status_code == 200:
+            print(f"[{datetime.now()}] ✅ Sent {len(payload)} streams successfully.")
+        else:
+            print(f"[{datetime.now()}] ❌ Failed ({response.status_code}): {response.text}")
+    except requests.RequestException as e:
+        print(f"[{datetime.now()}] ⚠️ Error sending data: {e}")
+def main():
+    """Continuously send simulated data to Tandem every 5 minutes."""
+    while True:
+        payload = create_payload()
+        send_to_tandem(payload)
+        print("Sleeping for 15 seconds...\n")
+        time.sleep(15)
+
+if __name__ == "__main__":
+    main()
